@@ -1,4 +1,5 @@
 import { and, desc, eq, lt, ne, sql } from "drizzle-orm";
+import { isPastEndDate } from "../../shared/entities.js";
 import { db } from "../db/client.js";
 import { matches, rosterEntries, stagePool, stages } from "../db/schema.js";
 import { countStageMatches, type StageRow } from "../stages.js";
@@ -57,10 +58,11 @@ export function carriedPicks(
   );
 }
 
-// Eliminations are only known once every match of the stage has been played.
+// Eliminations are only known once the stage's end date has passed and all its matches are played.
 export function isStageFinished(stage: StageRow): boolean {
   return (
     stage.status === "complete" &&
+    isPastEndDate(stage.vlrEndsOn, new Date()) &&
     countStageMatches(stage, ne(matches.status, "completed")) === 0
   );
 }

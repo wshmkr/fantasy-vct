@@ -167,6 +167,7 @@ export const stages = sqliteTable("stages", {
   pickSeconds: integer("pick_seconds").notNull().default(90),
   currentTurnNo: integer("current_turn_no").notNull().default(0),
   turnDeadline: text("turn_deadline"),
+  vlrEndsOn: text("vlr_ends_on"),
   createdAt: createdAt("created_at"),
   discordPostedAt: text("discord_posted_at"),
   discordResultsPostedAt: text("discord_results_posted_at"),

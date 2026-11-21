@@ -57,13 +57,17 @@ describe("importEvent", () => {
     });
     expect(
       db
-        .select({ name: stages.name, position: stages.position })
+        .select({
+          name: stages.name,
+          position: stages.position,
+          vlrEndsOn: stages.vlrEndsOn,
+        })
         .from(stages)
         .orderBy(stages.position)
         .all(),
     ).toEqual([
-      { name: "Group Stage", position: 0 },
-      { name: "Playoffs", position: 1 },
+      { name: "Group Stage", position: 0, vlrEndsOn: "2026-11-29" },
+      { name: "Playoffs", position: 1, vlrEndsOn: "2026-12-18" },
     ]);
     const tbdMatches = db
       .select()

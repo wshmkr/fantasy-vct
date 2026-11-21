@@ -1,5 +1,5 @@
 import { and, asc, eq, isNull } from "drizzle-orm";
-import type { PickableKind } from "../../shared/entities.js";
+import { isPastEndDate, type PickableKind } from "../../shared/entities.js";
 import { db } from "../db/client.js";
 import { stages } from "../db/schema.js";
 import {
@@ -260,7 +260,8 @@ export function stageResultsPostOf(
   };
 }
 
-// A drafted stage is over once every one of its matches is completed and scored.
+// A drafted stage is over once VLR's end date for it has passed and every one of its matches is
+// scored: Swiss rounds only appear on VLR as they're drawn.
 function dueStageResults(tournamentId: number) {
   const unposted = db
     .select()
@@ -284,7 +285,11 @@ function dueStageResults(tournamentId: number) {
     const stageMatches = scores.matches
       .filter(({ stageId }) => stageId === stage.id)
       .map(({ match }) => match);
-    return stageMatches.length > 0 && stageMatches.every(isScored);
+    return (
+      isPastEndDate(stage.vlrEndsOn, new Date()) &&
+      stageMatches.length > 0 &&
+      stageMatches.every(isScored)
+    );
   });
   // Only the last stage, once every match is scored, becomes the final results.
   return { scores, due, finalStageId: tournamentIsOver ? lastStageId : null };

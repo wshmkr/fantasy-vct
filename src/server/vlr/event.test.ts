@@ -25,6 +25,15 @@ describe("parseEventPage", () => {
     expect(event.endsOn).toBe("2026-12-18");
   });
 
+  test("dates each stage tab with the event's year", () => {
+    expect(event.stageEndDates).toEqual(
+      new Map([
+        ["Playoffs", "2026-12-18"],
+        ["Group Stage", "2026-11-29"],
+      ]),
+    );
+  });
+
   test("lists the teams of the shown stage with ids, links and logos", () => {
     expect(event.teams).toHaveLength(16);
     expect(event.teams[0]).toMatchObject({

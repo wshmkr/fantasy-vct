@@ -1,0 +1,1 @@
+ALTER TABLE `stages` ADD `vlr_ends_on` text;

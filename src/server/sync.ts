@@ -17,7 +17,7 @@ import {
 import { parseEventPage } from "./vlr/event.js";
 import { eventStatsScopesOf } from "./vlr/event-stats.js";
 import { type Downloader, fetchPage, vlrDownloader } from "./vlr/fetch.js";
-import { saveScheduleAndStages } from "./vlr/import.js";
+import { saveScheduleAndStages, withEndDates } from "./vlr/import.js";
 import {
   matchOverviewUrl,
   matchPerformanceUrl,
@@ -186,15 +186,15 @@ async function refreshSchedule(
   // Stamped even on failure, so a broken page is retried hourly rather than every tick.
   scheduleRefreshedAt.set(tournament.id, now().getTime());
   try {
-    const { matchesUrl, endsOn } = parseEventPage(
+    const event = parseEventPage(
       await fetchPage({ db, download, refresh: true }, tournament.vlrEventUrl),
     );
     db.update(tournaments)
-      .set({ vlrEndsOn: endsOn })
+      .set({ vlrEndsOn: event.endsOn })
       .where(eq(tournaments.id, tournament.id))
       .run();
     const schedule = parseMatchesPage(
-      await fetchPage({ db, download, refresh: true }, matchesUrl),
+      await fetchPage({ db, download, refresh: true }, event.matchesUrl),
     );
     const teamIdByName = new Map(
       db
@@ -206,7 +206,15 @@ async function refreshSchedule(
         .map((team) => [team.name, team.id]),
     );
     db.transaction((tx) =>
-      saveScheduleAndStages(tx, tournament.id, schedule, teamIdByName),
+      saveScheduleAndStages(
+        tx,
+        tournament.id,
+        {
+          stages: withEndDates(schedule.stages, event),
+          matches: schedule.matches,
+        },
+        teamIdByName,
+      ),
     );
   } catch (error) {
     console.error(error);

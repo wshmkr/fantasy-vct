@@ -752,6 +752,19 @@ describe("stage carry-over", () => {
       .set({ status: "completed" })
       .where(eq(matches.id, lastMatch.id))
       .run();
+    // VLR adds Swiss rounds as they're drawn, so the stage's end date has to pass too.
+    const endStageOn = (vlrEndsOn: string) =>
+      db
+        .update(stages)
+        .set({ vlrEndsOn })
+        .where(eq(stages.id, first.stageId))
+        .run();
+    endStageOn("2999-01-01");
+    await expectRejected(
+      control(second.id, "start"),
+      "Previous stage unfinished",
+    );
+    endStageOn("2000-01-01");
 
     const advancingIds = new Set(advancing.map((p) => p.id));
     const preview = await draftState(second.id);

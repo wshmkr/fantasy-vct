@@ -22,6 +22,7 @@ export interface ParsedEventPage {
   matchesUrl: string;
   otherStagePageUrls: string[];
   endsOn: string | null;
+  stageEndDates: Map<string, string>;
 }
 
 export function vlrEventIdFromUrl(url: string): string {
@@ -80,6 +81,7 @@ export function parseEventPage(html: string): ParsedEventPage {
     .filter((_, item) => $(item).find(".label").text().trim() === "Dates")
     .find(".value")
     .text();
+  const endsOn = eventEndDate(datesValue.trim());
 
   return {
     name: $(".event-header-main-title").text().trim(),
@@ -89,8 +91,30 @@ export function parseEventPage(html: string): ParsedEventPage {
     otherStagePageUrls: $(".wf-subnav a.wf-subnav-item:not(.mod-active)")
       .map((_, link) => absoluteVlrUrl($(link).attr("href") ?? ""))
       .get(),
-    endsOn: eventEndDate(datesValue.trim()),
+    endsOn,
+    stageEndDates: stageEndDatesOf($, endsOn),
   };
+}
+
+// Stage tabs read "Nov 20–22" with no year: it's the event's, or the one before for a stage
+// ending in a later month than the event (the event crossed New Year).
+function stageEndDatesOf(
+  $: cheerio.CheerioAPI,
+  eventEndsOn: string | null,
+): Map<string, string> {
+  const endDateByStageName = new Map<string, string>();
+  if (!eventEndsOn) return endDateByStageName;
+  const year = Number(eventEndsOn.slice(0, 4));
+  $(".wf-subnav a.wf-subnav-item .wf-subnav-item-title").each((_, title) => {
+    const dates = $(title).prev().text().trim();
+    const endsOn = eventEndDate(`${dates}, ${year}`);
+    if (!endsOn) return;
+    endDateByStageName.set(
+      $(title).text().trim(),
+      endsOn > eventEndsOn ? `${year - 1}${endsOn.slice(4)}` : endsOn,
+    );
+  });
+  return endDateByStageName;
 }
 
 // Each stage tab of the event page lists only that stage's teams; TBD slots have no link.

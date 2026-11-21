@@ -75,8 +75,12 @@ export function isPastAutoRetryWindow(
 
 const END_DATE_GRACE_MS = 2 * 24 * 60 * 60_000;
 
-// VLR lists a round only once the previous one is decided, so finishing every listed match isn't the end.
 // The grace covers time zones and results posted late.
+export const isPastEndDate = (vlrEndsOn: string | null, now: Date) =>
+  vlrEndsOn === null ||
+  now.getTime() >= Date.parse(vlrEndsOn) + END_DATE_GRACE_MS;
+
+// VLR lists a round only once the previous one is decided, so finishing every listed match isn't the end.
 export function hasTournamentEnded(
   matchStatuses: MatchStatus[],
   vlrEndsOn: string | null,
@@ -85,8 +89,7 @@ export function hasTournamentEnded(
   return (
     matchStatuses.length > 0 &&
     matchStatuses.every((status) => status === "completed") &&
-    (vlrEndsOn === null ||
-      now.getTime() >= Date.parse(vlrEndsOn) + END_DATE_GRACE_MS)
+    isPastEndDate(vlrEndsOn, now)
   );
 }
 

@@ -16,6 +16,7 @@ import {
   tournamentTeams,
 } from "../db/schema.js";
 import {
+  type ParsedEventPage,
   type ParsedEventTeam,
   type ParsedPerson,
   parseEventPage,
@@ -32,7 +33,6 @@ import { DEFAULT_PLAYER_PICTURE_URL, storeImage } from "./images.js";
 import {
   ALL_STAGES_KEY,
   type ParsedMatch,
-  type ParsedSchedule,
   type ParsedStage,
   parseMatchesPage,
 } from "./matches.js";
@@ -72,10 +72,24 @@ interface ScrapedEvent {
   logoImageId: number | null;
   endsOn: string | null;
   teams: ScrapedTeam[];
-  stages: ParsedStage[];
+  stages: DatedStage[];
   matches: ParsedMatch[];
   defaultPictureId: number;
 }
+
+export interface DatedStage extends ParsedStage {
+  endsOn: string | null;
+}
+
+// A stage missing from the event's stage tabs can't end later than the event does.
+export const withEndDates = (
+  vlrStages: ParsedStage[],
+  event: Pick<ParsedEventPage, "endsOn" | "stageEndDates">,
+): DatedStage[] =>
+  vlrStages.map((stage) => ({
+    ...stage,
+    endsOn: event.stageEndDates.get(stage.name) ?? event.endsOn,
+  }));
 
 export async function importEvent(
   eventUrl: string,
@@ -180,8 +194,8 @@ async function scrapeEvent(
     teams: scrapedTeams,
     stages:
       schedule.stages.length > 0
-        ? schedule.stages
-        : [{ key: ALL_STAGES_KEY, name: event.name }],
+        ? withEndDates(schedule.stages, event)
+        : [{ key: ALL_STAGES_KEY, name: event.name, endsOn: event.endsOn }],
     matches: schedule.matches,
     defaultPictureId: await storeImage(source, DEFAULT_PLAYER_PICTURE_URL),
   };
@@ -315,12 +329,12 @@ const unlessScrapedOk = (column: AnySQLiteColumn) =>
 export function saveScheduleAndStages(
   tx: Transaction,
   tournamentId: number,
-  schedule: ParsedSchedule,
+  schedule: { stages: DatedStage[]; matches: ParsedMatch[] },
   teamIdByName: Map<string, number>,
 ) {
   const stageKeysSeenBefore = stageKeysOfStoredMatches(tx, tournamentId);
   saveSchedule(tx, tournamentId, schedule.matches, teamIdByName);
-  addNewStages(tx, tournamentId, schedule.stages, stageKeysSeenBefore);
+  saveStages(tx, tournamentId, schedule.stages, stageKeysSeenBefore);
 }
 
 function saveSchedule(
@@ -470,14 +484,18 @@ function stageKeysOfStoredMatches(
 
 // A key whose matches were already stored belongs to a stage the commissioner has seen;
 // if no stage row has it any more, they deleted it, so it must not come back.
-function addNewStages(
+function saveStages(
   tx: Transaction,
   tournamentId: number,
-  vlrStages: ParsedStage[],
+  vlrStages: DatedStage[],
   stageKeysSeenBefore: string[],
 ) {
   const existing = tx
-    .select({ position: stages.position, keys: stages.vlrStageKeysJson })
+    .select({
+      id: stages.id,
+      position: stages.position,
+      keys: stages.vlrStageKeysJson,
+    })
     .from(stages)
     .where(eq(stages.tournamentId, tournamentId))
     .all();
@@ -488,6 +506,14 @@ function addNewStages(
   let nextPosition =
     Math.max(-1, ...existing.map((stage) => stage.position)) + 1;
   for (const stage of vlrStages) {
+    const stored = existing.find(({ keys }) => keys.includes(stage.key));
+    if (stored) {
+      tx.update(stages)
+        .set({ vlrEndsOn: stage.endsOn })
+        .where(eq(stages.id, stored.id))
+        .run();
+      continue;
+    }
     if (knownKeys.has(stage.key)) continue;
     tx.insert(stages)
       .values({
@@ -496,6 +522,7 @@ function addNewStages(
         position: nextPosition++,
         vlrStageKeysJson: [stage.key],
         source: "vlr",
+        vlrEndsOn: stage.endsOn,
       })
       .run();
   }

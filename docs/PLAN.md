@@ -29,7 +29,7 @@ Keep it **as simple as possible**. There are about 8 users, so build nothing for
 | Tournaments | Only the commissioner adds tournaments. Every allowed user can see every tournament. |
 | Joining | Users **join** a tournament themselves (picking their color as they join), up to 8. Only joined users are managers. Joining stays open until the commissioner **closes** it; starting a stage's draft closes it automatically, which locks in exactly who's playing. The commissioner can remove a manager or reopen joining. Anything odder gets fixed in the database (§2.0). |
 | Stages | **Created automatically from the stages listed on the VLR event page.** Each stage has its own draft. Tournament total = sum of stage totals. |
-| Carry-over | Rosters carry into the next stage. When its draft starts, each manager keeps their previous-stage picks whose team made it into the new stage's pool; eliminated picks drop and leave empty slots. Before the start, the Draft tab previews this with the dropped picks struck out. The next stage can't start until the previous stage's draft and matches are all complete. |
+| Carry-over | Rosters carry into the next stage. When its draft starts, each manager keeps their previous-stage picks whose team made it into the new stage's pool; eliminated picks drop and leave empty slots. Before the start, the Draft tab previews this with the dropped picks struck out. The next stage can't start until the previous stage's draft and matches are all complete and VLR's end date for that stage has passed (Swiss rounds appear on VLR only as they're drawn). The stage results post waits for the same. |
 | Roster | **5 players + 1 coach.** **No roles**: many pros play several roles now, so the app never tracks or enforces them. |
 | Coaches | Each team's head coach is in the draft pool. If VLR lists no coach for a team, create a placeholder named "`<Team name>` Coach" (capital C, for example "Sentinels Coach"). Coaches score from their team's results (scoring table below). |
 | Subs | Subs aren't in the pool. When a sub plays a map in place of one of the team's pool players, the sub's stats for that map count for the player they replaced (§4.5). The app pairs them when it's unambiguous; otherwise the commissioner assigns the sub on the match. |
@@ -292,7 +292,8 @@ tournament_teams   tournament_id, team_id                                  (PK b
 stages             id, tournament_id, name, position,
                    vlr_stage_keys_json (VLR stage keys this stage covers; [] if manual), source: vlr | manual,
                    status: setup | drafting | paused | complete,
-                   pick_seconds (default 90), current_turn_no, turn_deadline (nullable ISO), created_at
+                   pick_seconds (default 90), current_turn_no, turn_deadline (nullable ISO), created_at,
+                   vlr_ends_on (nullable YYYY-MM-DD, from the event page's stage tabs)
                    -- checkpoint 2 added format and swiss_wins; package 3.1 drops both
 stage_managers     stage_id, user_id, seat, locked_at (nullable)            PK(stage_id, user_id), unique(stage_id, seat)
 stage_pool         stage_id, pickable_id, removed (bool)
@@ -1070,7 +1071,7 @@ Packages run in order unless marked **‖ parallel-safe**. Each one goes through
 **3.2 Stage carry-over and one draft flow.** Covers the §1.1 *Carry-over* and *Draft* rows, §4.2, §4.4 step 7 and §5.5. No migration.
 - **Pool:** `reseedSetupPools` uses the teams named in the stage's matches, and every team only when none are named.
 - **Carry-over** (`draft/carry-over.ts`): the previous stage is the one with the next-lower `position` in the tournament. Its roster entries (rowid order) split into kept (in this stage's pool, not removed) and dropped. The setup state shows both; `start` inserts the kept ones.
-- **Start guard:** "Previous stage unfinished" until the previous stage is `complete` and every match in it is completed.
+- **Start guard:** "Previous stage unfinished" until the previous stage is `complete`, every match in it is completed, and its `vlr_ends_on` plus the 2-day grace has passed.
 - **Seats:** reversed previous seats when the managers match (also in the setup preview), otherwise shuffled.
 - **One flow:** drop `phaseForTurn`, `DRAFT_ROUNDS`, `DraftPhase` and the state's `phase`/`round`. Pick and swap need only your turn; lock needs a full roster. The timeout autopicks with an empty slot and locks with a full roster.
 - **Client:** Pick shows when you have room for the pool's kind, Swap after selecting one of your cells, Lock once full; the phase dots go; setup rows show struck-through dropped picks.
