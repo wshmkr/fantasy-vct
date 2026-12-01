@@ -6,6 +6,7 @@ import {
   matchMaps,
   playerMapStats,
   rawPages,
+  stagePool,
   stages,
   teams,
   tournaments,
@@ -398,6 +399,27 @@ describe("syncTournament", () => {
     expect(notYetScheduled.every((match) => match.checkedAt === null)).toBe(
       true,
     );
+  });
+
+  test("reseeds setup pools from the refreshed schedule's teams", async () => {
+    const db = createDb(":memory:");
+    const fakeVlr = createFakeVlr();
+    const tournamentId = await importEvent(FIXTURE_EVENT_URL, {
+      db,
+      download: fakeVlr.download,
+    });
+    const poolSize = () =>
+      db.select({ rows: count() }).from(stagePool).get()?.rows;
+    const seeded = poolSize();
+    db.delete(stagePool).run();
+
+    await syncTournament(tournamentId, {
+      db,
+      download: fakeVlr.download,
+      now: () => new Date("2020-01-01T00:00:00.000Z"),
+    });
+
+    expect(poolSize()).toBe(seeded);
   });
 
   test("a stage VLR adds later is created by the sync, and a re-import keeps it", async () => {

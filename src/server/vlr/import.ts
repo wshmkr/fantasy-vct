@@ -313,7 +313,6 @@ function saveEvent(
   }
 
   saveScheduleAndStages(tx, tournamentId, event, teamIdByName);
-  reseedSetupPools(tx, tournamentId);
   return tournamentId;
 }
 
@@ -335,6 +334,7 @@ export function saveScheduleAndStages(
   const stageKeysSeenBefore = stageKeysOfStoredMatches(tx, tournamentId);
   saveSchedule(tx, tournamentId, schedule.matches, teamIdByName);
   saveStages(tx, tournamentId, schedule.stages, stageKeysSeenBefore);
+  reseedSetupPools(tx, tournamentId);
 }
 
 function saveSchedule(
