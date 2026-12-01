@@ -21,6 +21,7 @@ function MatchesPill({ tournament }: { tournament: Tournament }) {
           display: "flex",
           alignItems: "center",
           gap: "10px",
+          flex: { xs: 1, sm: "none" },
           px: "12px",
           py: "6px",
           borderRadius: "var(--radius-md)",
@@ -35,7 +36,14 @@ function MatchesPill({ tournament }: { tournament: Tournament }) {
             /{tournament.matchesTotal}
           </Box>
         </Typography>
-        <Box sx={{ width: 96, display: "flex" }}>
+        <Box
+          sx={{
+            display: "flex",
+            flex: { xs: 1, sm: "none" },
+            width: { sm: 96 },
+            maxWidth: 96,
+          }}
+        >
           <ProgressBar
             done={tournament.matchesPlayed}
             total={tournament.matchesTotal}
@@ -60,15 +68,38 @@ export default function TournamentHeader({
     null;
 
   return (
-    <Box sx={{ display: "flex", alignItems: "center", gap: "14px" }}>
+    <Box
+      sx={{
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        columnGap: "14px",
+        rowGap: "12px",
+      }}
+    >
       <EventLogo imageId={tournament.logoImageId} size={44} />
-      <Typography variant="display" sx={{ fontSize: 26, lineHeight: "32px" }}>
+      <Typography
+        variant="display"
+        sx={{
+          minWidth: 0,
+          fontSize: { xs: 20, sm: 26 },
+          lineHeight: { xs: "26px", sm: "32px" },
+        }}
+      >
         {tournament.name}
       </Typography>
       <StatusBadge status={tournament.status} />
-      <Box sx={{ flex: 1 }} />
-      <MatchesPill tournament={tournament} />
-      <Box sx={{ pl: "6px", display: "flex" }}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "20px",
+          ml: "auto",
+          width: { xs: "100%", md: "auto" },
+        }}
+      >
+        <MatchesPill tournament={tournament} />
         <ManagerStack
           members={tournament.members}
           size={28}

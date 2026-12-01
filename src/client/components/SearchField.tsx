@@ -2,6 +2,7 @@ import InputBase from "@mui/material/InputBase";
 import Typography from "@mui/material/Typography";
 import { Search } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { onTouchScreens } from "../theme";
 
 // "/" focuses the field from anywhere outside another input.
 export default function SearchField({
@@ -52,6 +53,7 @@ export default function SearchField({
             color: "var(--ink-muted)",
             borderRadius: "4px",
             boxShadow: "inset 0 0 0 1px #ffffff26",
+            [onTouchScreens]: { display: "none" },
           }}
         >
           /

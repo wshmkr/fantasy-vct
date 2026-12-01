@@ -9,6 +9,7 @@ import Pane from "../../components/Pane";
 import PlayerChip from "../../components/PlayerChip";
 import SmallIconButton from "../../components/SmallIconButton";
 import TeamLogo from "../../components/TeamLogo";
+import { cardGridColumns } from "../../theme";
 import { useTournamentTeams } from "../../tournaments";
 import { useMe } from "../../useMe";
 import TeamRosterDialog from "./TeamRosterDialog";
@@ -98,7 +99,13 @@ export default function TeamsTab({ tournamentId }: { tournamentId: number }) {
               style={{ marginRight: 8, flex: "none" }}
             />
           }
-          sx={{ width: 320, height: 38, px: "10px", fontSize: 13 }}
+          sx={{
+            flex: { xs: 1, sm: "none" },
+            width: { sm: 320 },
+            height: 38,
+            px: "10px",
+            fontSize: 13,
+          }}
         />
         <Tooltip title="Teams">
           <Typography
@@ -113,7 +120,7 @@ export default function TeamsTab({ tournamentId }: { tournamentId: number }) {
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+          gridTemplateColumns: cardGridColumns,
           gap: "16px",
         }}
       >

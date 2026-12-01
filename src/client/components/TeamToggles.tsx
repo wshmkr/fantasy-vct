@@ -19,7 +19,10 @@ export default function TeamToggles({
       aria-label="Teams"
       sx={{
         display: "grid",
-        gridTemplateColumns: `repeat(${Math.max(teams.length, 8)}, minmax(0, 1fr))`,
+        gridTemplateColumns: {
+          xs: "repeat(8, minmax(0, 1fr))",
+          sm: `repeat(${Math.max(teams.length, 8)}, minmax(0, 1fr))`,
+        },
         gap: "4px",
       }}
     >

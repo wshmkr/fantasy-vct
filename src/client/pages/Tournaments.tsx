@@ -4,6 +4,7 @@ import Typography from "@mui/material/Typography";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import TournamentCard from "../components/TournamentCard";
+import { cardGridColumns } from "../theme";
 import { useTournaments } from "../tournaments";
 import { useMe } from "../useMe";
 import NewTournamentDialog from "./NewTournamentDialog";
@@ -20,6 +21,8 @@ export default function Tournaments() {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: "12px",
         }}
       >
         <Typography variant="display">Tournaments</Typography>
@@ -28,6 +31,7 @@ export default function Tournaments() {
             variant="contained"
             startIcon={<Plus size={16} />}
             onClick={() => setIsCreating(true)}
+            sx={{ flex: "none" }}
           >
             New tournament
           </Button>
@@ -36,7 +40,7 @@ export default function Tournaments() {
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+          gridTemplateColumns: cardGridColumns,
           gap: "18px",
         }}
       >

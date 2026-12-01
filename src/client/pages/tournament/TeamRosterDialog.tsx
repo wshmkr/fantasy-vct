@@ -4,8 +4,9 @@ import Dialog from "@mui/material/Dialog";
 import InputBase from "@mui/material/InputBase";
 import Typography from "@mui/material/Typography";
 import type { PickableKind, TeamWithPickables } from "@shared/entities";
-import { GraduationCap, User, UserMinus, X } from "lucide-react";
+import { GraduationCap, User, UserMinus } from "lucide-react";
 import { type FormEvent, useState } from "react";
+import CloseButton from "../../components/CloseButton";
 import ErrorLabel from "../../components/ErrorLabel";
 import PlayerChip from "../../components/PlayerChip";
 import SegmentedControl, {
@@ -52,7 +53,6 @@ export default function TeamRosterDialog({
           sx: {
             width: "100%",
             maxWidth: 480,
-            p: 3,
             display: "flex",
             flexDirection: "column",
             gap: "16px",
@@ -65,14 +65,7 @@ export default function TeamRosterDialog({
         <Typography variant="heading" id={titleId} noWrap sx={{ flex: 1 }}>
           {team.name}
         </Typography>
-        <SmallIconButton
-          label="Close"
-          size={32}
-          onClick={onClose}
-          sx={{ borderRadius: "var(--radius-md)" }}
-        >
-          <X size={16} />
-        </SmallIconButton>
+        <CloseButton onClose={onClose} />
       </Box>
 
       <Box

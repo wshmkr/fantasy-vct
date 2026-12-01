@@ -12,9 +12,17 @@ export default function AppShell() {
   return (
     <>
       <Background />
-      <Box sx={{ maxWidth: 1400, mx: "auto", px: 5, pt: 3, pb: 5 }}>
+      <Box
+        sx={{
+          maxWidth: 1400,
+          mx: "auto",
+          px: { xs: 2, sm: 3, md: 5 },
+          pt: { xs: 2, md: 3 },
+          pb: 5,
+        }}
+      >
         <SiteLogo />
-        <Box component="main" sx={{ pt: 5 }}>
+        <Box component="main" sx={{ pt: { xs: 3, md: 5 } }}>
           {me.data && <Outlet />}
         </Box>
       </Box>

@@ -176,8 +176,10 @@ function DraftRoom({
       <Pane
         sx={{
           display: "flex",
+          flexWrap: { xs: "wrap", md: "nowrap" },
           alignItems: "center",
-          gap: "18px",
+          columnGap: "18px",
+          rowGap: "10px",
           py: "10px",
           minHeight: 56,
         }}
@@ -197,7 +199,7 @@ function DraftRoom({
             flex: 1,
             display: "flex",
             alignItems: "center",
-            justifyContent: "center",
+            justifyContent: { xs: "flex-start", md: "center" },
             gap: "18px",
           }}
         >
@@ -235,7 +237,7 @@ function DraftRoom({
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: "7fr 5fr",
+          gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "7fr 5fr" },
           gap: "16px",
           alignItems: "start",
         }}
@@ -255,6 +257,8 @@ function DraftRoom({
             position: "relative",
             alignSelf: "stretch",
             minHeight: MIN_POOL_HEIGHT,
+            // Stacked below md, the pool scrolls within a screen-relative height instead.
+            height: { xs: "75dvh", md: "auto" },
           }}
         >
           <DraftPool

@@ -218,7 +218,7 @@ export default function ScheduleList({
       aria-label="Schedule"
       sx={{
         flex: "1 1 420px",
-        maxWidth: 420,
+        maxWidth: { xs: "none", md: 420 },
         minWidth: 0,
         p: "4px 10px 10px",
       }}

@@ -20,6 +20,7 @@ export default function SegmentedControl<K extends string | number>({
   ariaLabel,
   inPane = false,
   iconOnly = false,
+  iconOnlyUnselectedOnPhones = false,
 }: {
   segments: Segment<K>[];
   selectedKey: K;
@@ -27,6 +28,7 @@ export default function SegmentedControl<K extends string | number>({
   ariaLabel: string;
   inPane?: boolean;
   iconOnly?: boolean;
+  iconOnlyUnselectedOnPhones?: boolean;
 }) {
   const { containerRef, rect } = useLensRect<HTMLDivElement>();
   const isNavigation = segments.some((segment) => segment.href);
@@ -42,6 +44,10 @@ export default function SegmentedControl<K extends string | number>({
         display: "inline-flex",
         alignSelf: "flex-start",
         flex: "none",
+        maxWidth: "100%",
+        // Phones scroll a row that can't fit; desktop keeps the lens shadow unclipped.
+        overflowX: { xs: "auto", sm: "visible" },
+        scrollbarWidth: "none",
         gap: "3px",
         p: "3px",
         borderRadius: "var(--radius-md)",
@@ -51,6 +57,7 @@ export default function SegmentedControl<K extends string | number>({
     >
       {segments.map(({ key, label, Icon, href }) => {
         const isSelected = key === selectedKey;
+        const hidesLabelOnPhones = iconOnlyUnselectedOnPhones && !isSelected;
         const element = href
           ? {
               component: Link,
@@ -68,7 +75,7 @@ export default function SegmentedControl<K extends string | number>({
           <Box
             key={key}
             {...element}
-            aria-label={iconOnly ? label : undefined}
+            aria-label={iconOnly || hidesLabelOnPhones ? label : undefined}
             data-lens-target={isSelected || undefined}
             sx={[
               {
@@ -79,8 +86,10 @@ export default function SegmentedControl<K extends string | number>({
                 justifyContent: "center",
                 gap: "7px",
                 height: 30,
+                flex: "none",
                 px: iconOnly ? 0 : "12px",
                 width: iconOnly ? 34 : undefined,
+                whiteSpace: "nowrap",
                 border: 0,
                 borderRadius: `${ITEM_RADIUS}px`,
                 bgcolor: "transparent",
@@ -94,10 +103,25 @@ export default function SegmentedControl<K extends string | number>({
                 "&:hover": { color: "var(--ink)" },
               },
               isSelected && { color: "var(--ink)" },
+              hidesLabelOnPhones && {
+                px: { xs: 0, sm: "12px" },
+                width: { xs: 38, sm: "auto" },
+              },
             ]}
           >
             {Icon && <Icon size={iconOnly ? 14 : 15} aria-hidden />}
-            {!iconOnly && label}
+            {!iconOnly && (
+              <Box
+                component="span"
+                sx={[
+                  hidesLabelOnPhones && {
+                    display: { xs: "none", sm: "inline" },
+                  },
+                ]}
+              >
+                {label}
+              </Box>
+            )}
           </Box>
         );
         return iconOnly ? (

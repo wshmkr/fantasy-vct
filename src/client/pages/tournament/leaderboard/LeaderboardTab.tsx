@@ -23,6 +23,7 @@ import SegmentedControl, {
 import SortHeader from "../../../components/SortHeader";
 import TeamToggles from "../../../components/TeamToggles";
 import { useLeaderboard } from "../../../leaderboard";
+import { scrollableRowBelowMd, stickyLeftBelowMd } from "../../../theme";
 import {
   columnValue,
   countPoints,
@@ -150,6 +151,7 @@ function LeaderboardRowView({
         ...gridOf(row.pickable.kind),
         height: 42,
         flex: "none",
+        ...scrollableRowBelowMd,
         borderRadius: "var(--radius-md)",
         transition: "background-color 150ms ease-out",
         "&:hover": { bgcolor: "var(--pane-hover)" },
@@ -174,6 +176,7 @@ function LeaderboardRowView({
               key={key}
               role="cell"
               sx={{
+                ...stickyLeftBelowMd,
                 display: "flex",
                 alignItems: "center",
                 gap: "4px",
@@ -281,7 +284,14 @@ export default function LeaderboardTab({
         aria-label="Leaderboard"
         sx={{ display: "flex", flexDirection: "column", gap: "12px" }}
       >
-        <Box sx={{ display: "flex", gap: "8px", alignItems: "center" }}>
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: { xs: "wrap", md: "nowrap" },
+            gap: "8px",
+            alignItems: "center",
+          }}
+        >
           <SearchField
             value={search}
             onChange={setSearch}
@@ -310,12 +320,23 @@ export default function LeaderboardTab({
           selectedTeamIds={teamIds}
           onToggle={(teamId) => setTeamIds(toggled(teamIds, teamId))}
         />
-        <Box role="table" aria-label="Leaderboard">
+        <Box
+          role="table"
+          aria-label="Leaderboard"
+          sx={{
+            overflow: { xs: "auto", md: "visible" },
+            maxHeight: { xs: "75dvh", md: "none" },
+            mx: { xs: "-8px", md: 0 },
+            scrollbarWidth: "thin",
+          }}
+        >
           <SortHeader
             columns={LEADERBOARD_COLUMNS[kind]}
             sort={activeSort}
             onSort={(key) => setSort(nextLeaderboardSort(activeSort, key))}
             sx={{
+              ...scrollableRowBelowMd,
+              '& [data-column="pickable"]': stickyLeftBelowMd,
               ...gridOf(kind),
               position: "sticky",
               top: 0,

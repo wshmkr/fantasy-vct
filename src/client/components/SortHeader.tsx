@@ -39,6 +39,7 @@ export default function SortHeader<Key extends string>({
         return (
           <ButtonBase
             key={column.key}
+            data-column={column.key}
             aria-sort={
               isSorted ? (sort.descending ? "descending" : "ascending") : "none"
             }
