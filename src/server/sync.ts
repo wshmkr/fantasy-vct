@@ -283,17 +283,20 @@ export function syncDueMatches(options: SyncOptions = {}): Promise<void> {
       const refreshIsDue =
         lastRefreshAt === undefined ||
         now().getTime() - lastRefreshAt >= SCHEDULE_REFRESH_INTERVAL_MS;
-      if (
+      const refreshesSchedule =
         !ended &&
-        (refreshIsDue || scheduled.some((match) => isDue(match, now())))
-      ) {
-        await refreshSchedule(tournament, context);
-      }
+        (refreshIsDue || scheduled.some((match) => isDue(match, now())));
+      if (refreshesSchedule) await refreshSchedule(tournament, context);
       const dueMatches = matchesOf(db, tournament.id).filter((match) =>
         isDue(match, now()),
       );
       for (const match of dueMatches) await scrapeMatch(match.id, context);
-      if (dueMatches.length > 0) await refreshEventStats(tournament, context);
+      // VLR updates its stats page some time after a match ends, so a fetch right after the scrape can be stale.
+      const statsMayHaveChanged =
+        dueMatches.length > 0 ||
+        (refreshesSchedule &&
+          scheduled.some((match) => hasStarted(match, now())));
+      if (statsMayHaveChanged) await refreshEventStats(tournament, context);
     }
   });
 }

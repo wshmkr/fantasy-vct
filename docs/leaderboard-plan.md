@@ -65,7 +65,7 @@ Run them in order.
 ### 3.1 Read VLR's event stats pages
 
 - **Parser** (`vlr/event-stats.ts`): `parseEventStatsPage(html)` maps VLR player id → `{ rating, acs, kast, adr }`. `eventStatsScopesOf(vlrEventId, stages)` gives one URL for Total (every stage key) and one per stage with keys.
-- **Sync** fetches those pages (fresh, saved in `raw_pages`) after a run scrapes any of the tournament's matches, and on every Sync button press. No migration: the leaderboard re-reads the saved pages.
+- **Sync** fetches those pages (fresh, saved in `raw_pages`) after a run scrapes any of the tournament's matches, with each hourly schedule refresh once a match has started (VLR updates the page some time after a match ends), and on every Sync button press. No migration: the leaderboard re-reads the saved pages.
 - *Tests:* the saved Masters Santiago 2026 stats page parses to 60 players with marteen at R 1.41, ACS 268, KAST 76, ADR 169.1; the Sync button fetches one page per keyed stage plus Total.
 
 ### 3.2 Leaderboard API

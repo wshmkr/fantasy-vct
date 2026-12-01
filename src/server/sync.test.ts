@@ -330,6 +330,39 @@ describe("scraping matches", () => {
   });
 });
 
+describe("event stats refresh", () => {
+  test("the hourly schedule refresh refetches the stats pages of a started tournament with nothing due", async () => {
+    const db = createDb(":memory:");
+    const fakeVlr = createFakeVlr();
+    await importEvent(FIXTURE_EVENT_URL, { db, download: fakeVlr.download });
+    db.update(matches).set({ scrapeStatus: "ok" }).run();
+    const stagesWithKeys = db
+      .select()
+      .from(stages)
+      .all()
+      .filter((stage) => stage.vlrStageKeysJson.length > 0);
+    const statsUrls = () =>
+      fakeVlr.downloadedUrls.filter((url) => url.includes("/event/stats/"));
+    fakeVlr.downloadedUrls.length = 0;
+    const firstRunAt = new Date("2030-01-01T00:00:00.000Z");
+
+    await syncDueMatches({
+      db,
+      download: fakeVlr.download,
+      now: () => firstRunAt,
+    });
+    expect(statsUrls()).toHaveLength(stagesWithKeys.length + 1);
+
+    fakeVlr.downloadedUrls.length = 0;
+    await syncDueMatches({
+      db,
+      download: fakeVlr.download,
+      now: () => new Date(firstRunAt.getTime() + 10 * 60_000),
+    });
+    expect(statsUrls()).toEqual([]);
+  });
+});
+
 describe("syncTournament", () => {
   test("refreshes the schedule, then scrapes every started match that isn't ok", async () => {
     const db = createDb(":memory:");
