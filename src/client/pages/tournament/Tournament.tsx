@@ -61,6 +61,7 @@ export default function Tournament() {
           segments={segments}
           selectedKey={tab}
           ariaLabel="Tournament sections"
+          iconOnlyUnselectedOnPhones
         />
       </Box>
       {tab === "rosters" && <RostersTab tournament={tournament.data} />}

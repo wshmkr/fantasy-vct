@@ -1,7 +1,9 @@
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import type { Theme } from "@mui/material/styles";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import { API_ROUTES } from "@shared/api";
 import type { PickableKind, PoolPickable, Team } from "@shared/entities";
 import { ExternalLink, GraduationCap, User } from "lucide-react";
@@ -16,6 +18,7 @@ import SegmentedControl, {
 } from "../../../components/SegmentedControl";
 import SortHeader, { type SortColumn } from "../../../components/SortHeader";
 import TeamToggles from "../../../components/TeamToggles";
+import { onTouchScreens } from "../../../theme";
 import {
   availablePool,
   defaultPoolSort,
@@ -26,8 +29,11 @@ import { shake } from "./motion";
 
 const POOL_GRID = {
   display: "grid",
-  gridTemplateColumns: "minmax(0, 1fr) 48px 44px 40px 40px",
-  gap: "8px",
+  gridTemplateColumns: {
+    xs: "minmax(0, 1fr) 46px 36px 32px 36px",
+    sm: "minmax(0, 1fr) 48px 44px 40px 40px",
+  },
+  gap: { xs: "6px", sm: "8px" },
   alignItems: "center",
   px: "8px",
 };
@@ -54,6 +60,7 @@ function PoolRow({
   teamLogoImageId,
   isSelected,
   isRejected,
+  isPhone,
   actionLabel,
   actionDisabled,
   onSelect,
@@ -67,7 +74,33 @@ function PoolRow({
   actionDisabled: boolean;
   onSelect: (() => void) | undefined;
   onAct: () => void;
+  isPhone: boolean;
 }) {
+  // Phones put the action on its own full-width line so the handle keeps its room.
+  const actionButton = isSelected && actionLabel && (
+    <Button
+      variant="contained"
+      disabled={actionDisabled}
+      onClick={(event) => {
+        event.stopPropagation();
+        onAct();
+      }}
+      sx={{
+        gridColumn: "1 / -1",
+        flex: "none",
+        ml: "auto",
+        width: { xs: "100%", sm: "auto" },
+        height: { xs: 34, sm: 28 },
+        minWidth: 0,
+        px: "12px",
+        fontSize: { xs: 13, sm: 12 },
+        borderRadius: "var(--radius-sm)",
+        boxShadow: "inset 0 1px 0 #ffffff59",
+      }}
+    >
+      {actionLabel}
+    </Button>
+  );
   return (
     <Box
       role="option"
@@ -78,12 +111,15 @@ function PoolRow({
         {
           ...POOL_GRID,
           flex: "none",
-          height: 42,
+          minHeight: 42,
+          rowGap: "8px",
+          py: { xs: "4px", sm: 0 },
           borderRadius: "var(--radius-md)",
           transition: "background-color 150ms ease-out",
           "& .vlr-link": { opacity: 0, transition: "opacity 150ms ease-out" },
           "&:hover": { bgcolor: "var(--pane-hover)" },
           "&:hover .vlr-link, & .vlr-link:focus-visible": { opacity: 1 },
+          [onTouchScreens]: { "& .vlr-link": { opacity: 1 } },
         },
         onSelect !== undefined && { cursor: "pointer" },
         isSelected && {
@@ -108,29 +144,50 @@ function PoolRow({
           teamLogoImageId={teamLogoImageId}
           size={28}
         />
-        <Typography variant="bodyStrong" noWrap sx={{ minWidth: 0 }}>
-          {pickable.handle}
-        </Typography>
-        {pickable.kind === "coach" && <CoachBadge />}
-        {pickable.topAgents.length > 0 && (
-          <Box sx={{ display: "flex", gap: "2px", flex: "none" }}>
-            {pickable.topAgents.map((agent) => (
-              <Tooltip key={agent.name} title={agent.name}>
-                <Box
-                  component="img"
-                  src={API_ROUTES.image(agent.imageId)}
-                  alt={agent.name}
-                  sx={{
-                    width: 16,
-                    height: 16,
-                    borderRadius: "4px",
-                    bgcolor: "#ffffff10",
-                  }}
-                />
-              </Tooltip>
-            ))}
+        {/* Phones stack the agents under the handle to leave room for the stats. */}
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: { xs: "column", sm: "row" },
+            alignItems: { xs: "flex-start", sm: "center" },
+            gap: { xs: "2px", sm: "8px" },
+            minWidth: 0,
+          }}
+        >
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              minWidth: 0,
+              maxWidth: "100%",
+            }}
+          >
+            <Typography variant="bodyStrong" noWrap sx={{ minWidth: 0 }}>
+              {pickable.handle}
+            </Typography>
+            {pickable.kind === "coach" && <CoachBadge />}
           </Box>
-        )}
+          {pickable.topAgents.length > 0 && (
+            <Box sx={{ display: "flex", gap: "2px", flex: "none" }}>
+              {pickable.topAgents.map((agent) => (
+                <Tooltip key={agent.name} title={agent.name}>
+                  <Box
+                    component="img"
+                    src={API_ROUTES.image(agent.imageId)}
+                    alt={agent.name}
+                    sx={{
+                      width: 16,
+                      height: 16,
+                      borderRadius: "4px",
+                      bgcolor: "#ffffff10",
+                    }}
+                  />
+                </Tooltip>
+              ))}
+            </Box>
+          )}
+        </Box>
         {pickable.vlrUrl && (
           <Tooltip title="Open on VLR">
             <Box
@@ -147,28 +204,7 @@ function PoolRow({
             </Box>
           </Tooltip>
         )}
-        {isSelected && actionLabel && (
-          <Button
-            variant="contained"
-            disabled={actionDisabled}
-            onClick={(event) => {
-              event.stopPropagation();
-              onAct();
-            }}
-            sx={{
-              flex: "none",
-              ml: "auto",
-              height: 28,
-              minWidth: 0,
-              px: "12px",
-              fontSize: 12,
-              borderRadius: "var(--radius-sm)",
-              boxShadow: "inset 0 1px 0 #ffffff59",
-            }}
-          >
-            {actionLabel}
-          </Button>
-        )}
+        {!isPhone && actionButton}
       </Box>
       <Points points={pickable.points} />
       <Typography variant="stat" sx={{ textAlign: "right", fontWeight: 600 }}>
@@ -186,6 +222,7 @@ function PoolRow({
       >
         {formatStat(pickable.formKd, 2)}
       </Typography>
+      {isPhone && actionButton}
     </Box>
   );
 }
@@ -220,6 +257,7 @@ export default function DraftPool({
   const [sort, setSort] = useState(() => defaultPoolSort(pool));
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const isPhone = useMediaQuery((theme: Theme) => theme.breakpoints.down("sm"));
 
   const teamNames = new Map(teams.map((team) => [team.id, team.name]));
   const rows = availablePool(
@@ -338,6 +376,7 @@ export default function DraftPool({
                 actionDisabled={actionPending}
                 onSelect={canAct ? () => setSelectedId(pickable.id) : undefined}
                 onAct={() => onAct(pickable)}
+                isPhone={isPhone}
               />
             );
           })}

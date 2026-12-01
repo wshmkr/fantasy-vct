@@ -22,14 +22,19 @@ import { PLAYER_SLOTS, seatRoster, splitRoster } from "./draftView";
 import { flipIn, riseIn } from "./motion";
 import { useSecondsLeft } from "./useSecondsLeft";
 
+const SLOT_COUNT = ROSTER_LIMITS.player + ROSTER_LIMITS.coach;
+// Phones wrap each roster onto two rows of three, so names still fit.
 const ROW_GRID = {
   display: "grid",
-  gridTemplateColumns: `34px repeat(${ROSTER_LIMITS.player + ROSTER_LIMITS.coach}, minmax(0, 1fr))`,
-  gap: "8px",
+  gridTemplateColumns: {
+    xs: `34px repeat(${SLOT_COUNT / 2}, minmax(0, 1fr))`,
+    sm: `34px repeat(${SLOT_COUNT}, minmax(0, 1fr))`,
+  },
+  gap: { xs: "6px", sm: "8px" },
   alignItems: "center",
-  px: "8px",
+  px: { xs: 0, sm: "8px" },
 };
-const COACH_GAP = "6px";
+const COACH_GAP = { xs: 0, sm: "6px" };
 
 type CellHighlight = "next" | "selected" | null;
 
@@ -87,7 +92,7 @@ function BoardCell({
           alignItems: "center",
           gap: "8px",
           justifyContent: "flex-start",
-          px: "8px",
+          px: { xs: "6px", sm: "8px" },
           borderRadius: "var(--radius-sm)",
           color: "var(--ink)",
           bgcolor: "#ffffff03",
@@ -116,13 +121,26 @@ function BoardCell({
         },
       ]}
     >
+      {!pickable && isCoachSlot && (
+        <Box
+          aria-hidden
+          sx={{
+            display: { xs: "flex", sm: "none" },
+            mx: "auto",
+            color: "var(--ink-muted)",
+            opacity: 0.6,
+          }}
+        >
+          <GraduationCap size={13} />
+        </Box>
+      )}
       {pickable && (
         <Box
           key={pickable.id}
           sx={{
             display: "flex",
             alignItems: "center",
-            gap: "8px",
+            gap: { xs: "6px", sm: "8px" },
             minWidth: 0,
             animation: entrance ?? undefined,
             opacity: pick?.isDropped ? 0.4 : undefined,
@@ -138,7 +156,7 @@ function BoardCell({
             noWrap
             sx={{
               minWidth: 0,
-              fontSize: 13,
+              fontSize: { xs: 12, sm: 13 },
               textDecoration: pick?.isDropped ? "line-through" : undefined,
             }}
           >
@@ -163,7 +181,15 @@ function SeatAvatar({
 }) {
   return (
     <Tooltip title={displayNameOf(seat.user)}>
-      <Box sx={{ position: "relative", width: 30, height: 30, mx: "2px" }}>
+      <Box
+        sx={{
+          position: "relative",
+          gridRow: { xs: "span 2", sm: "auto" },
+          width: 30,
+          height: 30,
+          mx: "2px",
+        }}
+      >
         {isOnClock ? (
           <OnClockAvatar seat={seat} draft={draft} receivedAt={receivedAt} />
         ) : (
@@ -236,7 +262,12 @@ export default function DraftBoard({
     >
       <Box
         aria-hidden
-        sx={{ ...ROW_GRID, color: "var(--ink-muted)", pb: "2px" }}
+        sx={{
+          ...ROW_GRID,
+          display: { xs: "none", sm: "grid" },
+          color: "var(--ink-muted)",
+          pb: "2px",
+        }}
       >
         <span />
         {PLAYER_SLOTS.map((slot) => (

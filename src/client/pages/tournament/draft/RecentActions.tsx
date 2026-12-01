@@ -48,7 +48,8 @@ export default function RecentActions({
         gap: "20px",
         minHeight: 46,
         py: "12px",
-        overflow: "hidden",
+        overflowX: "auto",
+        scrollbarWidth: "none",
       }}
     >
       {actions.map((action) => {

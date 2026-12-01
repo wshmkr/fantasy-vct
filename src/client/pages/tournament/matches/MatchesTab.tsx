@@ -1,9 +1,13 @@
 import Box from "@mui/material/Box";
 import CircularProgress from "@mui/material/CircularProgress";
+import Dialog from "@mui/material/Dialog";
+import type { Theme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import type { MatchSummary } from "@shared/api";
 import type { Tournament } from "@shared/entities";
 import { CloudDownload } from "lucide-react";
 import { useState } from "react";
+import CloseButton from "../../../components/CloseButton";
 import SegmentedControl from "../../../components/SegmentedControl";
 import SmallIconButton from "../../../components/SmallIconButton";
 import { useSync, useTournamentMatches } from "../../../matches";
@@ -53,7 +57,22 @@ function StageMatches({
   const pickedMatch = matches.find(
     (match) => match.id === pickedMatchId && isSelectable(match),
   );
-  const selectedMatchId = (pickedMatch ?? latestCompletedMatch(matches))?.id;
+  const isNarrow = useMediaQuery((theme: Theme) =>
+    theme.breakpoints.down("md"),
+  );
+  // Narrow screens open a match on tap; wide ones always show the latest result beside the schedule.
+  const selectedMatchId = isNarrow
+    ? pickedMatch?.id
+    : (pickedMatch ?? latestCompletedMatch(matches))?.id;
+  const closeMatch = () => setPickedMatchId(undefined);
+  const detail = selectedMatchId !== undefined && (
+    <MatchDetailPanel
+      tournamentId={tournament.id}
+      matchId={selectedMatchId}
+      members={tournament.members}
+      isCommissioner={isCommissioner}
+    />
+  );
   return (
     <Box
       sx={{
@@ -70,13 +89,29 @@ function StageMatches({
         members={tournament.members}
         isCommissioner={isCommissioner}
       />
-      {selectedMatchId !== undefined && (
-        <MatchDetailPanel
-          tournamentId={tournament.id}
-          matchId={selectedMatchId}
-          members={tournament.members}
-          isCommissioner={isCommissioner}
-        />
+      {isNarrow ? (
+        <Dialog
+          fullScreen
+          open={detail !== false}
+          onClose={closeMatch}
+          slotProps={{
+            paper: {
+              sx: {
+                bgcolor: "var(--bg)",
+                borderRadius: 0,
+                p: 1,
+                gap: 1,
+              },
+            },
+          }}
+        >
+          <Box sx={{ alignSelf: "flex-end" }}>
+            <CloseButton onClose={closeMatch} />
+          </Box>
+          {detail}
+        </Dialog>
+      ) : (
+        detail
       )}
     </Box>
   );

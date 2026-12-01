@@ -19,6 +19,7 @@ import SectionLabel from "../../components/SectionLabel";
 import SmallIconButton from "../../components/SmallIconButton";
 import StatChip from "../../components/StatChip";
 import TeamLogo from "../../components/TeamLogo";
+import { cardGridColumns } from "../../theme";
 import { useStagePool, useTournamentMutation } from "../../tournaments";
 
 function StageRow({
@@ -257,7 +258,7 @@ export function PoolEditor({
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+          gridTemplateColumns: cardGridColumns,
           gap: "12px",
         }}
       >

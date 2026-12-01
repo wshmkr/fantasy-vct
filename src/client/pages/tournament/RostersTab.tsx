@@ -21,6 +21,7 @@ import SegmentedControl, {
   type Segment,
 } from "../../components/SegmentedControl";
 import { useDraftStream } from "../../draft";
+import { cardGridColumns } from "../../theme";
 import { useStandings } from "../../tournaments";
 import { PLAYER_SLOTS, splitRoster } from "./draft/draftView";
 
@@ -261,7 +262,7 @@ export default function RostersTab({ tournament }: { tournament: Tournament }) {
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+          gridTemplateColumns: cardGridColumns,
           gap: "16px",
           alignItems: "start",
         }}

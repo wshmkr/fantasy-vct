@@ -18,6 +18,7 @@ import Points from "../../../components/Points";
 import StatusBadge from "../../../components/StatusBadge";
 import TeamLogo from "../../../components/TeamLogo";
 import { useAssignSub, useMatch } from "../../../matches";
+import { scrollableRowBelowMd, stickyLeftBelowMd } from "../../../theme";
 import {
   bestOfLabel,
   formatDay,
@@ -41,7 +42,10 @@ const STAT_COLUMNS: { label: string; key: keyof MapStatLine }[] = [
   { label: "CL", key: "clutches" },
 ];
 
-const TABLE_COLUMNS = `minmax(0, 1fr) repeat(${STAT_COLUMNS.length}, 40px) 52px`;
+const TABLE_COLUMNS = {
+  xs: `minmax(150px, 1fr) repeat(${STAT_COLUMNS.length}, 34px) 48px`,
+  md: `minmax(0, 1fr) repeat(${STAT_COLUMNS.length}, 40px) 52px`,
+};
 const NO_ASSIGNMENT = "";
 const CREDIT_NOBODY = "none";
 
@@ -51,8 +55,16 @@ const tableRowSx = {
   alignItems: "center",
   gap: "4px",
   height: 34,
+  ...scrollableRowBelowMd,
   px: "8px",
   borderTop: "1px solid #ffffff0d",
+} as const;
+
+const nameCellSx = {
+  ...stickyLeftBelowMd,
+  display: "flex",
+  alignItems: "center",
+  minWidth: 0,
 } as const;
 
 function StatCells({ stats }: { stats: MapStatLine | null }) {
@@ -86,9 +98,7 @@ function PickRow({
         },
       ]}
     >
-      <Box
-        sx={{ display: "flex", alignItems: "center", gap: "6px", minWidth: 0 }}
-      >
+      <Box sx={{ ...nameCellSx, gap: "6px" }}>
         <PlayerChip
           pickable={pick.pickable}
           teamLogoImageId={teamLogoImageId}
@@ -175,9 +185,7 @@ function SubTableRow({
 }) {
   return (
     <Box sx={[tableRowSx, { pl: "12px" }]}>
-      <Box
-        sx={{ display: "flex", alignItems: "center", gap: "8px", minWidth: 0 }}
-      >
+      <Box sx={{ ...nameCellSx, gap: "8px" }}>
         <CornerDownRight
           size={14}
           color="var(--ink-muted)"
@@ -233,10 +241,16 @@ function TeamTable({
     <Box
       role="group"
       aria-label={team.name}
-      sx={{ display: "flex", flexDirection: "column", minWidth: 0 }}
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        minWidth: 0,
+        overflowX: { xs: "auto", md: "visible" },
+        scrollbarWidth: "thin",
+      }}
     >
       <Box sx={{ ...tableRowSx, height: 28, borderTop: 0 }}>
-        <Box sx={{ display: "flex", alignItems: "center", gap: "8px" }}>
+        <Box sx={{ ...nameCellSx, gap: "8px" }}>
           <TeamLogo imageId={team.logoImageId} size={20} />
           <Typography variant="bodyStrong" sx={{ fontSize: 13 }}>
             {team.name}
@@ -422,7 +436,7 @@ export default function MatchDetailPanel({
         minWidth: 0,
         position: "sticky",
         top: 16,
-        p: "20px 22px 18px",
+        p: { xs: "16px 12px", md: "20px 22px 18px" },
         display: "flex",
         flexDirection: "column",
         gap: "18px",

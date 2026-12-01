@@ -27,7 +27,9 @@ function Toggle({
         onClick={onToggle}
         sx={[
           {
-            width: 36,
+            flex: { xs: 1, md: "none" },
+            width: { md: 36 },
+            minWidth: 0,
             height: 30,
             borderRadius: "var(--radius-sm)",
             bgcolor: "#ffffff08",
@@ -68,7 +70,12 @@ export default function ManagerToggles({
     <Box
       role="group"
       aria-label="Managers"
-      sx={{ display: "flex", gap: "4px", flex: "none" }}
+      sx={{
+        display: "flex",
+        gap: "4px",
+        flex: { xs: "1 1 100%", md: "none" },
+        order: { xs: 1, md: 0 },
+      }}
     >
       {members.map(({ user, color }) => (
         <Toggle

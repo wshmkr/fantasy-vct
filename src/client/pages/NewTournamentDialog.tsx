@@ -14,15 +14,15 @@ import {
   type ImportPhase,
 } from "@shared/entities";
 import { useMutation } from "@tanstack/react-query";
-import { Calendar, Shield, User, X } from "lucide-react";
+import { Calendar, Shield, User } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiClient } from "../apiClient";
+import CloseButton from "../components/CloseButton";
 import ErrorLabel from "../components/ErrorLabel";
 import EventLogo from "../components/EventLogo";
 import Pane from "../components/Pane";
 import ProgressBar from "../components/ProgressBar";
-import SmallIconButton from "../components/SmallIconButton";
 import StageChips from "../components/StageChips";
 import { useImportJob, useTournament } from "../tournaments";
 
@@ -144,7 +144,6 @@ export default function NewTournamentDialog({
           sx: {
             width: "100%",
             maxWidth: 520,
-            p: 3,
             display: "flex",
             flexDirection: "column",
             gap: "20px",
@@ -162,14 +161,7 @@ export default function NewTournamentDialog({
         <Typography variant="heading" id="new-tournament-title">
           New tournament
         </Typography>
-        <SmallIconButton
-          label="Close"
-          size={32}
-          onClick={onClose}
-          sx={{ borderRadius: "var(--radius-md)" }}
-        >
-          <X size={16} />
-        </SmallIconButton>
+        <CloseButton onClose={onClose} />
       </Box>
 
       {startImport.isSuccess && !failure ? (

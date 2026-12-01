@@ -29,6 +29,7 @@ import ManagerAvatar from "../../components/ManagerAvatar";
 import Pane from "../../components/Pane";
 import SectionLabel from "../../components/SectionLabel";
 import SmallIconButton from "../../components/SmallIconButton";
+import { onTouchScreens } from "../../theme";
 import { useImportJob, useTournamentMutation } from "../../tournaments";
 import { PoolEditor, StagesSection } from "./StagesSection";
 
@@ -62,6 +63,7 @@ function ManagerSlot({
         "&:hover .remove-manager, &:focus-within .remove-manager": {
           opacity: 1,
         },
+        [onTouchScreens]: { "& .remove-manager": { opacity: 1 } },
       }}
     >
       <Tooltip title={name}>
@@ -332,7 +334,10 @@ export default function SettingsTab({
     <Box
       sx={{
         display: "grid",
-        gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+        gridTemplateColumns: {
+          xs: "minmax(0, 1fr)",
+          md: "repeat(3, minmax(0, 1fr))",
+        },
         gap: "16px",
         alignItems: "start",
       }}
@@ -346,7 +351,7 @@ export default function SettingsTab({
         stages={tournament.stages}
         selectedStageId={selectedStage?.id}
         onSelect={setSelectedStageId}
-        sx={{ gridColumn: "span 2" }}
+        sx={{ gridColumn: { md: "span 2" } }}
       />
       {selectedStage && (
         <PoolEditor
